@@ -82,14 +82,66 @@ Full derivation, convention definitions, and calibration procedures:
 
 ## Installation (PROS)
 
+### 1. Register the depot (once per machine)
+
 ```bash
-pros c add-depot VeloLib https://raw.githubusercontent.com/<OWNER>/VeloLib/main/depot/stable.json
+pros c add-depot VeloLib https://raw.githubusercontent.com/pringledingles/VeloLib/main/depot/stable.json
+```
+
+### 2. Apply it to your PROS project
+
+```bash
+cd your-robot-project
 pros c apply VeloLib
 ```
 
-then `#include "velolib/api.hpp"`.
-Requires: PROS kernel 4.x, VS Code PROS extension or CLI 3.4+. The library
-compiles from source in your project (no prebuilt binary mismatch issues).
+This vendors VeloLib into your project (headers land on your include path,
+sources are compiled with your binary — no prebuilt-library ABI surprises).
+
+### 3. Include and configure
+
+```cpp
+#include "velolib/api.hpp"
+```
+
+A minimal wiring (comments mark the three numbers you must measure):
+
+```cpp
+pros::MotorGroup leftMotors ({-1, -2});   // reversed ports get a minus
+pros::MotorGroup rightMotors({3, 4});
+
+velolib::ProsSideEncoder lEnc(leftMotors), rEnc(rightMotors);
+velolib::ProsPower power(leftMotors, rightMotors);
+pros::Imu imu(11);                        // optional; delete line to skip
+
+velolib::Chassis chassis(lEnc, rEnc, power,
+    {/*trackWidth*/ 12.5, /*wheelDia*/ 3.25, /*gearRatio*/ 1.0},
+    /*gyro*/ nullptr);                    // pass &velolib::ProsGyro{imu} if used
+
+void initialize() { chassis.calibrate(); }
+```
+
+### 4. Verify the install
+
+`pros build` succeeds with `velolib` in your project tree and
+`#include "velolib/api.hpp"` resolving (IDE: add `./include` to IntelliSense
+paths — PROS does this automatically).
+
+### Prefer a walking start?
+
+Use the **[competition template](template/)** — a full PROS project
+(`template/` in this repo) with hardware-map section, brain-screen pose
+dashboard, auton selector, and driver control pre-wired. Copy it (or
+press *Use this template*) and fill in your measurements.
+
+### Supported toolchain
+
+| Component | Version |
+|---|---|
+| PROS kernel | 4.2.x (developed against 4.2.1) |
+| PROS CLI | 3.4+ |
+| Language | C++20 (`-std=c++20` set by the library) |
+| VEX.brain firmware | V5 User SDK current |
 
 ## Calibration (quick)
 

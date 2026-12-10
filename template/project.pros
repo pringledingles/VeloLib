@@ -1,0 +1,28 @@
+{
+  "py/object": "pros.conductor.project.Project",
+  "py/state": {
+    "project_name": "VeloLibTemplate",
+    "target": "v5",
+    "templates": {
+      "hardware": {
+        "location": "~/.pros/templates/hardware@0.5.0",
+        "name": "hardware",
+        "version": "0.5.0"
+      },
+      "kernel": {
+        "location": "~/.pros/templates/kernel@4.2.1",
+        "name": "kernel",
+        "version": "4.2.1"
+      },
+      "velolib": {
+        "location": "~/.pros/templates/VeloLib@0.1.0-alpha",
+        "name": "VeloLib",
+        "version": "0.1.0-alpha"
+      }
+    },
+    "upload_options": {
+      "name": "VeloLibTemplate",
+      "slot": 1
+    }
+  }
+}
