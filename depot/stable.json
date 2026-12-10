@@ -6,7 +6,7 @@
   "branches": {
     "stable": {
       "version": "0.1.0-alpha",
-      "checksum": "PLACEHOLDER_UPON_RELEASE_TAG",
+      "checksum": "4dc5233a224269d23711f9a3571bf2f219914a73952a60b98ffad3e3ba5ba82b",
       "download_url": "https://github.com/pringledingles/VeloLib/releases/download/v0.1.0-alpha/velolib-0.1.0-alpha.zip"
     }
   },
