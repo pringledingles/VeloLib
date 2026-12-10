@@ -44,9 +44,12 @@ jobs:
           [ $OK -eq 1 ] || { echo '::warning::PROS-header syntax gate had failures (non-blocking in alpha)'; }
       - name: Package source zip for release artifact
         run: |
+          apk add --no-cache zip >/dev/null 2>&1 || true
           mkdir -p /tmp/pkg/velolib
           cp -r include src depot README.md LICENSE CHANGELOG.md /tmp/pkg/velolib/
-          cd /tmp/pkg && zip -r velolib-0.1.0-alpha.zip velolib
+          cd /tmp/pkg && (zip -qr velolib-0.1.0-alpha.zip velolib || \
+            python3 -c "import shutil; shutil.make_archive('velolib-0.1.0-alpha','zip','.','velolib')")
+          ls -la /tmp/pkg/*.zip
       - uses: actions/upload-artifact@v4
         with:
           name: velolib-src-package
