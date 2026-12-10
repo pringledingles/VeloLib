@@ -8,6 +8,20 @@
 #include <cstdint>
 #include <mutex>
 
+// Threading shim: real std::mutex on host builds; a no-op lock on
+// FREERTOS/PROS where the odometry is driven from exactly one task. Keeps
+// <pthread> out of the arm toolchain until multi-threaded consumers exist.
+#if defined(VELOLIB_FREERTOS)
+namespace velolib { class NullMutex { public: void lock(){} void unlock(){} }; }
+namespace std { template<> class lock_guard<velolib::NullMutex> {
+ public: explicit lock_guard(velolib::NullMutex&) {} }; }
+#endif
+#if !defined(VELOLIB_FREERTOS)
+#define VELOLIB_MUTEX std::mutex
+#else
+#define VELOLIB_MUTEX velolib::NullMutex
+#endif
+
 namespace velolib {
 
 /// Physical/kinematic parameters of the differential drivetrain.
@@ -94,7 +108,7 @@ public:
     double lastUpdateMonotonic() const { return lastT_; }
 
 private:
-    mutable std::mutex m_;
+    mutable VELOLIB_MUTEX m_;
     EncoderScaler scaler_;
     Pose pose_{};
     Twist twist_{};
