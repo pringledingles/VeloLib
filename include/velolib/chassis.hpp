@@ -72,6 +72,10 @@ public:
 
     // ---------- pose ----------
     void setPose(const Pose& p);
+    /// Convenience overload — setPose(x, y, thetaDegrees).
+    void setPose(double x, double y, double thetaDeg) {
+        setPose(Pose{x, y, thetaDeg});
+    }
     Pose getPose() const;
     Twist getTwist() const;
 
