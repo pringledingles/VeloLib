@@ -94,6 +94,15 @@ pros c rm-depot VeloLib
 pros c add-depot VeloLib https://raw.githubusercontent.com/pringledingles/VeloLib/main/depot/stable.json
 ```
 
+If `apply` then complains **`None@None is not applicable to Project … kernel@4.2.3`**,
+your CLI cached the broken template as well — nuke the template cache once
+and retry:
+
+```powershell
+pros c rm-user-files VeloLib   # clears the fetched-but-invalid template copy
+pros c apply VeloLib
+```
+
 ```bash
 pros c add-depot VeloLib https://raw.githubusercontent.com/pringledingles/VeloLib/main/depot/stable.json
 ```
