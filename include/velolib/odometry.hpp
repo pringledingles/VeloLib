@@ -6,21 +6,32 @@
 #pragma once
 #include "velolib/types.hpp"
 #include <cstdint>
-#include <mutex>
 
-// Threading shim: real std::mutex on host builds; a no-op lock on
-// FREERTOS/PROS where the odometry is driven from exactly one task. Keeps
-// <pthread> out of the arm toolchain until multi-threaded consumers exist.
-#if defined(VELOLIB_FREERTOS)
-namespace velolib { class NullMutex { public: void lock(){} void unlock(){} }; }
-namespace std { template<> class lock_guard<velolib::NullMutex> {
- public: explicit lock_guard(velolib::NullMutex&) {} }; }
+// Threading shim: real std::mutex where <mutex> exists (host builds); a
+// no-op lock on FREERTOS/PROS arm toolchains whose libc++ omits it (the
+// odometry is driven from exactly one task, so exclusion is unnecessary).
+#if defined(VELOLIB_PROS) || defined(VELOLIB_FREERTOS) || \
+    !defined(__has_include) || !__has_include(<mutex>)
+#define VELOLIB_NO_STD_MUTEX 1
 #endif
-#if !defined(VELOLIB_FREERTOS)
-#define VELOLIB_MUTEX std::mutex
+
+#if defined(VELOLIB_NO_STD_MUTEX)
+namespace velolib {
+struct NullMutex { void lock(){} void unlock(){} };
+template<class M> class BasicGuard {
+ public: explicit BasicGuard(M& m){ (void)m; }  // RAII no-op
+};
+using Mutex = NullMutex;
+template<class M> using Lock = BasicGuard<M>;
+} // namespace velolib
 #else
-#define VELOLIB_MUTEX velolib::NullMutex
+#include <mutex>
+namespace velolib {
+using Mutex = std::mutex;
+template<class M> using Lock = std::scoped_lock<M>;
+} // namespace velolib
 #endif
+#define VELOLIB_LOCK(m) velolib::Lock<decltype(m)> lk(m)
 
 namespace velolib {
 
@@ -83,11 +94,11 @@ public:
     explicit Odometry(const DrivetrainGeometry& geom = {}) : scaler_(geom) {}
 
     void setGeometry(const DrivetrainGeometry& geom) {
-        std::scoped_lock lk(m_);
+        VELOLIB_LOCK(m_);
         scaler_.setGeometry(geom);
     }
     DrivetrainGeometry geometry() const {
-        std::scoped_lock lk(m_);
+        VELOLIB_LOCK(m_);
         return scaler_.geometry();
     }
 
@@ -108,7 +119,7 @@ public:
     double lastUpdateMonotonic() const { return lastT_; }
 
 private:
-    mutable VELOLIB_MUTEX m_;
+    mutable Mutex m_;
     EncoderScaler scaler_;
     Pose pose_{};
     Twist twist_{};
