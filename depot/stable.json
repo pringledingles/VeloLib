@@ -1,0 +1,20 @@
+{
+  "name": "VeloLib",
+  "description": "Motor-encoder-native motion control & localization for VEX V5 / PROS. Tracking-wheel-free odometry with arc-exact integration, optional IMU fusion, and simulation-tested core.",
+  "version": "0.1.0-alpha",
+  "minimum_pros_version": "4.2.0",
+  "branches": {
+    "stable": {
+      "version": "0.1.0-alpha",
+      "checksum": "PLACEHOLDER_UPON_RELEASE_TAG",
+      "download_url": "https://github.com/OWNER_PLACEHOLDER/VeloLib/releases/download/v0.1.0-alpha/velolib-0.1.0-alpha.zip"
+    }
+  },
+  "metadata": {
+    "authors": ["VeloLib contributors"],
+    "languages": ["cpp"],
+    "kernel": ["4.2.x"],
+    "homepage": "https://github.com/OWNER_PLACEHOLDER/VeloLib",
+    "documentation": "https://github.com/OWNER_PLACEHOLDER/VeloLib/tree/main/docs"
+  }
+}

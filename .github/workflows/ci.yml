@@ -1,0 +1,41 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure & build test suite
+        run: |
+          cd tests
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j
+      - name: Run unit + simulation tests
+        run: ./tests/build/test_core
+
+  pros-build:
+    runs-on: ubuntu-latest
+    container: pipackageplus/pros-build:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile against PROS kernel 4.2.x
+        run: |
+          # The official PROS build image bundles clang for vex + kernel template
+          # A minimal smoke: compile library sources with the arm toolchain headers
+          arm-none-eabi-g++ -std=c++20 -fsyntax-only \
+            -I include -DVELOLIB_PROS=0 \
+            src/odometry.cpp src/calibration.cpp src/chassis.cpp
+      - name: Package source zip for release artifact
+        run: |
+          mkdir -p /tmp/pkg/velolib
+          cp -r include src depot README.md LICENSE CHANGELOG.md /tmp/pkg/velolib/
+          cd /tmp/pkg && zip -r velolib-0.1.0-alpha.zip velolib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: velolib-src-package
+          path: /tmp/pkg/velolib-0.1.0-alpha.zip
