@@ -84,6 +84,16 @@ Full derivation, convention definitions, and calibration procedures:
 
 ### 1. Register the depot (once per machine)
 
+If you tried installing **before 0.1.0-alpha's depot-schema fix** and hit
+`'str' object has no attribute 'metadata'`, purge the cached (broken) manifest
+first — it lingers in the CLI cache even after the URL is corrected:
+
+```powershell
+# remove just the VeloLib depot entry, then re-add:
+pros c rm-depot VeloLib
+pros c add-depot VeloLib https://raw.githubusercontent.com/pringledingles/VeloLib/main/depot/stable.json
+```
+
 ```bash
 pros c add-depot VeloLib https://raw.githubusercontent.com/pringledingles/VeloLib/main/depot/stable.json
 ```
