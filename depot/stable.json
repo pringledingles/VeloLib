@@ -7,14 +7,14 @@
     "stable": {
       "version": "0.1.0-alpha",
       "checksum": "PLACEHOLDER_UPON_RELEASE_TAG",
-      "download_url": "https://github.com/OWNER_PLACEHOLDER/VeloLib/releases/download/v0.1.0-alpha/velolib-0.1.0-alpha.zip"
+      "download_url": "https://github.com/pringledingles/VeloLib/releases/download/v0.1.0-alpha/velolib-0.1.0-alpha.zip"
     }
   },
   "metadata": {
     "authors": ["VeloLib contributors"],
     "languages": ["cpp"],
     "kernel": ["4.2.x"],
-    "homepage": "https://github.com/OWNER_PLACEHOLDER/VeloLib",
-    "documentation": "https://github.com/OWNER_PLACEHOLDER/VeloLib/tree/main/docs"
+    "homepage": "https://github.com/pringledingles/VeloLib",
+    "documentation": "https://github.com/pringledingles/VeloLib/tree/main/docs"
   }
 }
